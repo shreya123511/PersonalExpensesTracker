@@ -1,14 +1,12 @@
 <?php
-/**
- * ADD NEW ENTRY PAGE
- * This page allows users to record their income (money coming in) 
- * or expenses (money going out).
- */
+// Page for adding income or expenses
 
 require_once '../config/db.php';
-require_once '../includes/header.php';
 
-// If the user is not logged in, send them to the login page
+// Auth check
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
 if (!isset($_SESSION['user_id'])) {
     header("Location: login.php");
     exit;
@@ -16,30 +14,27 @@ if (!isset($_SESSION['user_id'])) {
 
 $error = '';
 
-/**
- * Handle the form submission (when the user clicks "Add Entry")
- */
+// Form handle
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
     // Get the data from the form
-    $title = trim($_POST['title']);     // The name of the expense/income
-    $amount = floatval($_POST['amount']); // The money value (converted to a number)
-    $type = $_POST['type'];             // "income" or "expense"
-    $category = $_POST['category'];     // e.g., "Food", "Transport"
-    $account = $_POST['account'];       // e.g., "Cash", "Bank"
-    $account_type = $_POST['account_type']; // e.g., "Cash", "Bank", "Wallet"
-    $date = $_POST['date'];             // The date it happened
-    $user_id = $_SESSION['user_id'];    // The ID of the currently logged-in user
+    $title = trim($_POST['title']);
+    $amount = floatval($_POST['amount']);
+    $type = $_POST['type'];
+    $category = $_POST['category'];
+    $account = $_POST['account'];
+    $account_type = $_POST['account_type'];
+    $date = $_POST['date'];
+    $user_id = $_SESSION['user_id'];
 
-    // Basic check to make sure the user filled in everything correctly
+    // Input validation
     if (empty($title) || $amount <= 0 || empty($date)) {
         $error = "Please fill in all details correctly.";
     } else {
-        // Save the data to the database
-        // We use "?" placeholders to keep the database safe from hackers
+        // Insertion
         $stmt = $pdo->prepare("INSERT INTO transactions (user_id, title, amount, type, category, account, account_type, date) VALUES (?, ?, ?, ?, ?, ?, ?, ?)");
 
         if ($stmt->execute([$user_id, $title, $amount, $type, $category, $account, $account_type, $date])) {
-            // BUDGET CHECK: If this was an expense, check if the user exceeded their limit
+            // Budget tracking
             if ($type === 'expense') {
                 $month = date('Y-m', strtotime($date));
 
@@ -61,15 +56,17 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
                     }
                 }
             }
-
-            // If it worked, go back to the dashboard
+            // Success redirect
             header("Location: index.php");
             exit;
         } else {
-            $error = "Something went wrong. Please try again.";
+            $errorInfo = $stmt->errorInfo();
+            $error = "Database error: " . $errorInfo[2];
         }
     }
 }
+
+require_once '../includes/header.php';
 ?>
 
 <?php
@@ -165,7 +162,7 @@ $pre_type = $_GET['type'] ?? 'expense';
                         <option value="Other">Other Source</option>
                     </select>
                     <!-- We keep account_type hidden or simplified to match the choice -->
-                    <input type="hidden" name="account_type" value="General">
+                    <input type="hidden" name="account_type" value="Cash">
                 </div>
             </div>
         </div>

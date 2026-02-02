@@ -1,13 +1,11 @@
 <?php
-/**
- * TRANSACTIONS PAGE
- * This page shows a complete list of everything the user has recorded.
- */
+// Transaction history log
 
 require_once '../config/db.php';
-require_once '../includes/header.php';
 
-// If the user is not logged in, send them to the login page
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
 if (!isset($_SESSION['user_id'])) {
     header("Location: login.php");
     exit;
@@ -15,10 +13,7 @@ if (!isset($_SESSION['user_id'])) {
 
 $user_id = $_SESSION['user_id'];
 
-/**
- * TAB FILTER LOGIC
- * We check which tab the user clicked (All, Income, or Expense).
- */
+// Tab filters
 $tab = $_GET['tab'] ?? 'all';
 
 $sql = "SELECT * FROM transactions WHERE user_id = ?";
@@ -35,6 +30,8 @@ $sql .= " ORDER BY date DESC";
 $stmt = $pdo->prepare($sql);
 $stmt->execute($params);
 $transactions = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+require_once '../includes/header.php';
 ?>
 
 <div style="margin-bottom: 32px; display: flex; justify-content: space-between; align-items: flex-end;">
@@ -47,7 +44,7 @@ $transactions = $stmt->fetchAll(PDO::FETCH_ASSOC);
     </a>
 </div>
 
-<!-- TABS FOR EASY SWITCHING -->
+<!-- Filters -->
 <div class="tabs">
     <a href="history.php?tab=all" class="tab-item <?php echo $tab === 'all' ? 'active' : ''; ?>">All Items</a>
     <a href="history.php?tab=income" class="tab-item <?php echo $tab === 'income' ? 'active' : ''; ?>">Income

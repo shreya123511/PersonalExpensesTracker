@@ -1,6 +1,6 @@
 document.addEventListener('DOMContentLoaded', function () {
 
-    // These are the colors we use for our charts
+    // Chart colors
     const chartColors = [
         '#2563EB', // Blue
         '#059669', // Green
@@ -9,14 +9,11 @@ document.addEventListener('DOMContentLoaded', function () {
         '#06B6D4'  // Cyan
     ];
 
-    // Set the font for all charts to match our website
+    // Chart font settings
     Chart.defaults.font.family = "'Inter', Arial, sans-serif";
     Chart.defaults.color = '#64748b';
 
-    /**
-     * 1. THE MINI CIRCLE (Dashboard)
-     * This shows which category you spend the most money on.
-     */
+    // Category chart
     const miniCtx = document.getElementById('miniChart');
     if (miniCtx && typeof chartLabels !== 'undefined') {
         new Chart(miniCtx, {
@@ -39,15 +36,12 @@ document.addEventListener('DOMContentLoaded', function () {
                         labels: { boxWidth: 10, usePointStyle: true }
                     }
                 },
-                cutout: '70%' // Makes the hole in the middle larger
+                cutout: '70%'
             }
         });
     }
 
-    /**
-     * 2. THE BIG BARS (Analysis)
-     * This compares your Income vs Expenses over the last 6 months.
-     */
+    // Income vs Expenses chart
     const barCtx = document.getElementById('barChart');
     if (barCtx && typeof barLabels !== 'undefined') {
         new Chart(barCtx, {
@@ -87,31 +81,26 @@ document.addEventListener('DOMContentLoaded', function () {
 
 
 
-    /**
-     * 3. AJAX SEARCH (Autocomplete)
-     * Shows suggestions when typing in the search bar.
-     */
+    // Autocomplete search
     const searchInput = document.getElementById('searchInput');
     const searchSuggestions = document.getElementById('searchSuggestions');
 
     if (searchInput && searchSuggestions) {
-        // Step 1: Listen for when the user types something
         searchInput.addEventListener('input', function () {
             const query = this.value.trim();
 
-            // If user typed less than 2 letters, don't do anything yet
             if (query.length < 2) {
                 searchSuggestions.style.display = 'none';
                 return;
             }
 
-            // Step 2: Ask the server for matches (without reloading the page!)
+            // Fetch suggestions
             fetch(`suggest.php?q=${encodeURIComponent(query)}`)
                 .then(response => response.json()) // We expect a list of names back
                 .then(data => {
                     searchSuggestions.innerHTML = '';
 
-                    // Step 3: Show the results
+                    // Show suggestions
                     if (data.length > 0) {
                         data.forEach(item => {
                             const div = document.createElement('div');
@@ -145,7 +134,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 });
         });
 
-        // Step 4: Hide the list if user clicks somewhere else
+        // Hide suggestions on click outside
         document.addEventListener('click', function (e) {
             if (e.target !== searchInput && e.target !== searchSuggestions) {
                 searchSuggestions.style.display = 'none';

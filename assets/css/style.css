@@ -1,32 +1,49 @@
 :root {
-    /* Brand Colors */
+    /* Zinc Pro Color Palette */
+    --zinc-50: #fafafa;
+    --zinc-100: #f4f4f5;
+    --zinc-200: #e4e4e7;
+    --zinc-300: #d4d4d8;
+    --zinc-400: #a1a1aa;
+    --zinc-500: #71717a;
+    --zinc-600: #52525b;
+    --zinc-700: #3f3f46;
+    --zinc-800: #27272a;
+    --zinc-900: #18181b;
+    --zinc-950: #09090b;
+
+    /* Semantic Mappings - Restored Vivid Blue */
     --blue: #2563EB;
-    --dark-blue: #1E40AF;
-    --light-blue: #EFF6FF;
+    --dark-blue: #1d4ed8;
+    --light-blue: #eff6ff;
+    --primary: #2563EB;
 
     /* Status Colors */
-    --green: #059669;
-    --light-green: #ECFDF5;
-    --red: #DC2626;
-    --light-red: #FEF2F2;
-    --orange: #D97706;
-    --light-orange: #FFFBEB;
+    --green: #10b981;
+    --light-green: #f0fdf4;
+    --red: #ef4444;
+    --light-red: #fef2f2;
+    --orange: #f59e0b;
+    --light-orange: #fffbeb;
+    --purple: #8b5cf6;
+    --light-purple: #f5f3ff;
 
-    /* Backgrounds and Text */
-    --gray-bg: #F8FAFC;
-    --white: #FFFFFF;
-    --text-dark: #0F172A;
-    --text-gray: #475569;
-    --text-light-gray: #94A3B8;
-    --border-color: #E2E8F0;
+    /* Layout Colors */
+    --gray-bg: #fafafa;
+    --white: #ffffff;
+    --text-dark: var(--zinc-950);
+    --text-gray: var(--zinc-600);
+    --text-light-gray: var(--zinc-400);
+    --border-color: var(--zinc-200);
 
-    /* Rounded Corners */
-    --round-sm: 4px;
-    --round-md: 8px;
-    --round-lg: 12px;
+    --round-sm: 6px;
+    --round-md: 10px;
+    --round-lg: 14px;
+    --sidebar-width: 260px;
 
-    /* Layout Sizes */
-    --sidebar-width: 240px;
+    /* Missing variables restored */
+    --bg-body: var(--zinc-50);
+    --border: var(--zinc-200);
 }
 
 * {

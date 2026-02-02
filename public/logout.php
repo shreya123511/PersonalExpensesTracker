@@ -1,8 +1,5 @@
 <?php
-/**
- * SIGN OUT PAGE
- * This page clears the user's session and sends them back to the login page.
- */
+// Sign out user
 
 // Start the session to clear it
 session_start();
@@ -10,7 +7,7 @@ session_start();
 // Destroy all session data
 session_destroy();
 
-// Redirect to login page
+// Redirect
 header("Location: login.php");
 exit;
 ?>

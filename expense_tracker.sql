@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: 127.0.0.1
--- Generation Time: Feb 02, 2026 at 04:26 PM
+-- Generation Time: Feb 02, 2026 at 09:40 PM
 -- Server version: 10.4.32-MariaDB
 -- PHP Version: 8.0.30
 
@@ -67,7 +67,7 @@ CREATE TABLE `savings_goals` (
 
 INSERT INTO `savings_goals` (`id`, `user_id`, `name`, `target_amount`, `current_amount`, `deadline`, `created_at`) VALUES
 (1, 1, 'laptop', 200000.00, 8220.00, '2026-12-23', '2026-02-02 04:35:28'),
-(2, 1, 'iphone', 50000.00, 2030.00, '2026-11-29', '2026-02-02 08:36:04');
+(2, 1, 'iphone', 50000.00, 2050.00, '2026-11-29', '2026-02-02 08:36:04');
 
 -- --------------------------------------------------------
 
@@ -83,7 +83,7 @@ CREATE TABLE `transactions` (
   `type` enum('income','expense') NOT NULL,
   `category` varchar(50) NOT NULL,
   `account` varchar(50) NOT NULL DEFAULT 'Cash',
-  `account_type` enum('Cash','Card','Bank','Wallet') DEFAULT 'Cash',
+  `account_type` varchar(50) DEFAULT 'Cash',
   `date` date NOT NULL,
   `created_at` timestamp NOT NULL DEFAULT current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
@@ -95,10 +95,12 @@ CREATE TABLE `transactions` (
 INSERT INTO `transactions` (`id`, `user_id`, `title`, `amount`, `type`, `category`, `account`, `account_type`, `date`, `created_at`) VALUES
 (17, 1, 'Salary', 70000.00, 'income', 'Salary', 'Bank', 'Cash', '2026-02-02', '2026-02-02 11:52:01'),
 (18, 1, 'Food', 2000.00, 'expense', 'Food', 'Cash', 'Cash', '2026-02-02', '2026-02-02 11:53:17'),
-(19, 1, 'Shopping', 20000.00, 'expense', 'Shopping', 'Bank', 'Cash', '2026-02-02', '2026-02-02 11:53:58'),
 (20, 1, 'laptop', 100000.00, 'expense', 'Other', 'Bank', 'Cash', '2026-02-02', '2026-02-02 12:07:10'),
 (21, 1, 'Saved for: iphone', 10.00, 'expense', 'Savings', 'Main Bank', '', '2026-02-02', '2026-02-02 12:50:01'),
-(22, 1, 'salary', 100000.00, 'income', 'Salary', 'Mobile Wallet', '', '2026-02-02', '2026-02-02 13:22:33');
+(22, 1, 'salary', 100000.00, 'income', 'Salary', 'Mobile Wallet', '', '2026-02-02', '2026-02-02 13:22:33'),
+(23, 1, 'salary', 60000.00, 'income', 'Business', 'Main Bank', 'Cash', '2026-02-02', '2026-02-02 20:01:51'),
+(24, 1, 'food', 200.00, 'expense', 'Food', 'Cash', 'Cash', '2026-02-02', '2026-02-02 20:39:05'),
+(25, 1, 'Saved for: iphone', 20.00, 'expense', 'Savings', 'Main Bank', 'Cash', '2026-02-02', '2026-02-02 20:39:16');
 
 -- --------------------------------------------------------
 
@@ -174,7 +176,7 @@ ALTER TABLE `savings_goals`
 -- AUTO_INCREMENT for table `transactions`
 --
 ALTER TABLE `transactions`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=23;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=26;
 
 --
 -- AUTO_INCREMENT for table `users`

@@ -1,8 +1,5 @@
 <?php
-/**
- * MAIN DASHBOARD
- * This is the first page a user sees when they log in.
- */
+// Main dashboard page
 
 require_once '../config/db.php';
 require_once '../includes/header.php';
@@ -12,10 +9,7 @@ if ($is_logged_in):
     $user_id = $_SESSION['user_id'];
     $username = $_SESSION['username'];
 
-    /**
-     * SEARCH & FILTER LOGIC
-     * This section decides which items to show based on what the user types in the search bar.
-     */
+    // Search and filter logic
     $search = $_GET['search'] ?? '';
     $cat_filter = $_GET['category'] ?? '';
 
@@ -23,24 +17,21 @@ if ($is_logged_in):
     $params = [$user_id];
 
     if ($search) {
-        // Look for the search text in the title or category
+        // Search by title or category
         $where_clauses[] = "(title LIKE ? OR category LIKE ?)";
         $params[] = "%$search%";
         $params[] = "%$search%";
     }
 
     if ($cat_filter) {
-        // Show only items from a specific category
+        // Category filter
         $where_clauses[] = "category = ?";
         $params[] = $cat_filter;
     }
 
     $where_sql = implode(" AND ", $where_clauses);
 
-    /**
-     * FETCHING MONEY TOTALS
-     * We ask the database to calculate the total income and total expenses for this user.
-     */
+    // Calculate totals
 
     // 1. Get Total Income
     $stmt = $pdo->prepare("SELECT SUM(amount) as total FROM transactions WHERE user_id = ? AND type = 'income'");
@@ -57,19 +48,16 @@ if ($is_logged_in):
     $stmt->execute($params);
     $transactions = $stmt->fetchAll();
 
-    /**
-     * CHART DATA
-     * Collecting data for the circles and bars you see on the dashboard.
-     */
+    // Get data for charts
 
-    // Data for the "Where money goes" chart
+    // Category breakdown
     $stmt = $pdo->prepare("SELECT category, SUM(amount) as total FROM transactions WHERE user_id = ? AND type = 'expense' GROUP BY category");
     $stmt->execute([$user_id]);
     $chart_raw = $stmt->fetchAll(PDO::FETCH_ASSOC);
     $labels = array_column($chart_raw, 'category');
     $data = array_column($chart_raw, 'total');
 
-    // Data for the 6-month trend chart
+    // 6-month trend
     $months = [];
     $income_data = [];
     $expense_data = [];
@@ -77,42 +65,35 @@ if ($is_logged_in):
         $month = date('Y-m', strtotime("-$i months"));
         $months[] = date('M', strtotime("-$i months"));
 
-        // Get income for this specific month
+        // Monthly income
         $stmt = $pdo->prepare("SELECT SUM(amount) as total FROM transactions WHERE user_id = ? AND type = 'income' AND DATE_FORMAT(date, '%Y-%m') = ?");
         $stmt->execute([$user_id, $month]);
         $income_data[] = $stmt->fetch()['total'] ?? 0;
 
-        // Get expenses for this specific month
+        // Monthly expenses
         $stmt = $pdo->prepare("SELECT SUM(amount) as total FROM transactions WHERE user_id = ? AND type = 'expense' AND DATE_FORMAT(date, '%Y-%m') = ?");
         $stmt->execute([$user_id, $month]);
         $expense_data[] = $stmt->fetch()['total'] ?? 0;
     }
 
-    // Calculate how much is left over
+    // Calculate net savings
     $savings = $income - $expense;
 
-    /**
-     * SAVINGS SCORE
-     * A simple score from 0 to 10. 
-     * Formula: (Savings / Income) * 10
-     */
+    // Savings score logic
     $savings_score = 0;
     if ($income > 0 && $savings > 0) {
         $savings_score = round(($savings / $income) * 10, 1);
     } elseif ($savings > 0) {
-        $savings_score = 10; // No income but saved money? Perfect!
+        $savings_score = 10;
     }
 
-    /**
-     * DYNAMIC MONEY TIPS
-     * We give different advice based on how much the user is saving.
-     */
+    // Dynamic tips
     $tip_text = "Start adding entries to see your money tips here.";
     if ($income > 0) {
         $rate = ($savings / $income) * 100;
 
         if ($rate >= 50) {
-            $tip_text = "Amazing! You are saving half of what you earn. You are a super saver!";
+            $tip_text = "Good job! You are saving a large portion of your income.";
         } elseif ($rate >= 20) {
             $tip_text = "Great job! Saving " . round($rate) . "% of your income is a very healthy habit.";
         } elseif ($rate > 0) {
@@ -149,7 +130,7 @@ if ($is_logged_in):
     <!-- Alert System -->
     <?php if (isset($_SESSION['budget_alert'])): ?>
         <div
-            style="background: var(--light-red); border-radius: var(--round-md); border-left: 4px solid var(--red); padding: 16px; margin-bottom: 32px; display: flex; align-items: center; gap: 12px; animation: slideIn 0.3s ease;">
+            style="background: var(--light-red); border-radius: var(--round-md); border-left: 4px solid var(--red); padding: 16px; margin-bottom: 32px; display: flex; align-items: center; gap: 12px;">
             <i class="ph ph-warning-circle" style="color: var(--red); font-size: 20px;"></i>
             <span style="color: var(--red); font-weight: 700; font-size: 14px;"><?php echo $_SESSION['budget_alert']; ?></span>
             <?php unset($_SESSION['budget_alert']); ?>
@@ -170,15 +151,15 @@ if ($is_logged_in):
             <div class="stat-label">Money Out</div>
             <div class="stat-value" style="color: var(--red);">- <?php echo number_format($expense, 2); ?></div>
         </div>
-        <div class="stat-box" style="border-left: 4px solid #8B5CF6;">
+        <div class="stat-box" style="border-left: 4px solid var(--purple);">
             <div class="stat-label">Health Score</div>
-            <div class="stat-value" style="color: #8B5CF6;"><?php echo $savings_score; ?>/10</div>
+            <div class="stat-value" style="color: var(--purple);"><?php echo $savings_score; ?>/10</div>
         </div>
     </div>
 
     <!-- Savings Goals & Money Tip -->
     <div class="dashboard-grid" style="margin-bottom: 32px;">
-        <!-- Card showing progress for your savings goals -->
+        <!-- Savings goals section -->
         <div class="card">
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px;">
                 <h3 class="card-title" style="margin: 0;">My Dreams & Goals</h3>
@@ -206,7 +187,7 @@ if ($is_logged_in):
                                 <?php echo number_format($goal['target_amount']); ?>
                             </span>
                         </div>
-                        <!-- Progress Bar (The line that fills up as you save) -->
+                        <!-- Progress bar -->
                         <div style="height: 10px; background: var(--gray-bg); border-radius: 99px; overflow: hidden;">
                             <div
                                 style="width: <?php echo min($progress, 100); ?>%; height: 100%; background: linear-gradient(90deg, var(--blue), #8B5CF6); transition: width 1s ease;">
@@ -222,7 +203,7 @@ if ($is_logged_in):
             <?php endif; ?>
         </div>
 
-        <!-- Card providing a simple money tip based on your spending -->
+        <!-- Money tip card -->
         <div class="card" style="background: linear-gradient(135deg, var(--blue) 0%, var(--dark-blue) 100%); color: white;">
             <h3 class="card-title" style="color: white; margin-bottom: 12px;">Quick Tip for You</h3>
             <p style="font-size: 15px; opacity: 0.9; margin-bottom: 24px;"><?php echo $tip_text; ?></p>
@@ -242,9 +223,14 @@ if ($is_logged_in):
         <div class="card">
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px;">
                 <h3 class="card-title" style="margin: 0;">Latest Activities</h3>
-                <form action="index.php" method="GET" style="display: flex; gap: 8px;">
-                    <input type="text" name="search" placeholder="Search..."
-                        value="<?php echo htmlspecialchars($search); ?>" style="padding: 6px 12px; width: 180px;">
+                <form action="index.php" method="GET" style="display: flex; gap: 8px; position: relative;">
+                    <div style="position: relative;">
+                        <input type="text" name="search" id="searchInput" placeholder="Search..."
+                            value="<?php echo htmlspecialchars($search); ?>" style="padding: 6px 12px; width: 180px;" autocomplete="off">
+                        <div id="searchSuggestions"
+                            style="position: absolute; top: 100%; left: 0; right: 0; background: white; border: 1px solid var(--border-color); border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); display: none; z-index: 100; margin-top: 4px;">
+                        </div>
+                    </div>
                     <button type="submit" class="btn btn-secondary btn-sm" style="padding: 6px 12px;">Filter</button>
                 </form>
             </div>
@@ -308,13 +294,13 @@ if ($is_logged_in):
         </div>
     </div>
 
-    <!-- CHART INITIALIZATION -->
-    <script>     /**      * These variables hold the data we fetched from PHP earlier.      * The charts use this data to draw the circles and bars.      */     const chartLabels = <?php echo json_encode($labels); ?>;     const chartData = <?php echo json_encode($data); ?>;     const barLabels = <?php echo json_encode($months); ?>;     const incomeValues = <?php echo json_encode($income_data); ?>;     const expenseValues = <?php echo json_encode($expense_data); ?>;
-         // Colors for our charts     const chartPalette = ['#2563EB', '#F59E0B', '#F97316', '#8B5CF6', '#06B6D4', '#EC4899'];
+    <!-- Chart script -->
+    <script>     const chartLabels = <?php echo json_encode($labels); ?>; const chartData = <?php echo json_encode($data); ?>; const barLabels = <?php echo json_encode($months); ?>; const incomeValues = <?php echo json_encode($income_data); ?>; const expenseValues = <?php echo json_encode($expense_data); ?>;
+        // Colors for our charts     const chartPalette = ['#2563EB', '#F59E0B', '#F97316', '#8B5CF6', '#06B6D4', '#EC4899'];
     </script>
 
 <?php else: ?>
-    <!-- Simple Landing Page for new users -->
+    // Landing page for guests
     <div style="min-height: 100vh; background: white; color: var(--text-dark);">
         <!-- Navigation Bar -->
         <div

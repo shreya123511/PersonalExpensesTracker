@@ -1,6 +1,5 @@
 <?php
-// suggest.php
-// This script provides JSON data for the autocomplete search feature.
+// Suggestions for search box autocomplete
 
 require_once '../config/db.php';
 
@@ -8,7 +7,7 @@ header('Content-Type: application/json');
 
 session_start();
 
-// Ensure user is logged in
+// Login check
 if (!isset($_SESSION['user_id'])) {
     echo json_encode([]);
     exit;
@@ -23,8 +22,7 @@ if (strlen($query) < 2) {
 }
 
 try {
-    // Search for titles or categories matching the query
-    // We limit to 5 results so the dropdown isn't too big
+    // Search items
     $sql = "SELECT DISTINCT title, category FROM transactions 
             WHERE user_id = ? AND (title LIKE ? OR category LIKE ?) 
             ORDER BY date DESC LIMIT 5";
@@ -35,7 +33,7 @@ try {
 
     $results = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
-    // Prepare the list of suggestions to send back to the browser
+    // Results format
     $suggestions = [];
     foreach ($results as $row) {
         $suggestions[] = [

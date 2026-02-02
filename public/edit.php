@@ -1,11 +1,12 @@
 <?php
-/**
- * EDIT PAGE
- * This page allows users to change details of an item they already added.
- */
+// Transaction edit
 
 require_once '../config/db.php';
-require_once '../includes/header.php';
+
+// If session not started
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
 
 // If no ID is provided, go back to the dashboard
 if (!isset($_GET['id'])) {
@@ -16,10 +17,7 @@ if (!isset($_GET['id'])) {
 $id = $_GET['id'];
 $user_id = $_SESSION['user_id'];
 
-/**
- * OWNERSHIP CHECK
- * We make sure this item belongs to the user who is logged in.
- */
+// Record lookup
 $stmt = $pdo->prepare("SELECT * FROM transactions WHERE id = ? AND user_id = ?");
 $stmt->execute([$id, $user_id]);
 $t = $stmt->fetch();
@@ -31,9 +29,7 @@ if (!$t) {
     exit;
 }
 
-/**
- * Handle the form submission (when the user clicks "Update")
- */
+// Form update
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
     $title = trim($_POST['title']);
     $amount = floatval($_POST['amount']);
@@ -43,16 +39,22 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     $account_type = $_POST['account_type'];
     $date = $_POST['date'];
 
-    // Update the information in the database
+    // SQL update
     $update_sql = "UPDATE transactions SET title=?, amount=?, type=?, category=?, account=?, account_type=?, date=? WHERE id=? AND user_id=?";
     $update_stmt = $pdo->prepare($update_sql);
 
     if ($update_stmt->execute([$title, $amount, $type, $category, $account, $account_type, $date, $id, $user_id])) {
-        // If it worked, go back to the dashboard
+        // Redirect
         header("Location: index.php");
         exit;
+    } else {
+        $errorInfo = $update_stmt->errorInfo();
+        $error = "Update failed: " . $errorInfo[2];
     }
 }
+
+// NOW include the header
+require_once '../includes/header.php';
 ?>
 
 <div style="margin-bottom: 32px;">
@@ -131,7 +133,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
                         }
                         ?>
                     </select>
-                    <input type="hidden" name="account_type" value="General">
+                    <input type="hidden" name="account_type" value="Cash">
                 </div>
             </div>
         </div>

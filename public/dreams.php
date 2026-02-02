@@ -1,24 +1,23 @@
 <?php
-/**
- * MY DREAMS PAGE
- * This page helps users save for specific things (like a new car or vacation).
- */
+// Savings goals management
 
 require_once '../config/db.php';
-require_once '../includes/header.php';
 
 // Check if the user is logged in
-if (!$is_logged_in) {
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
+if (!isset($_SESSION['user_id'])) {
     header('Location: login.php');
     exit;
 }
 
+$is_logged_in = true; // For header logic
+
 $user_id = $_SESSION['user_id'];
 $success_msg = '';
 
-/**
- * Handle NEW GOAL creation
- */
+// Goal creation
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['add_goal'])) {
     $name = $_POST['name'] ?? '';
     $target = $_POST['target'] ?? 0;
@@ -32,40 +31,36 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['add_goal'])) {
     }
 }
 
-/**
- * Handle CONTRIBUTIONS (adding money to a goal)
- */
+// Goal contributions
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['contribute'])) {
     $goal_id = $_POST['goal_id'];
     $amount = $_POST['amount'];
 
     if ($amount > 0) {
-        // STEP 1: Find out the name of the goal (so we can save it in the transaction list)
+        // Fetch goal name
         $stmt = $pdo->prepare("SELECT name FROM savings_goals WHERE id = ? AND user_id = ?");
         $stmt->execute([$goal_id, $user_id]);
         $goal = $stmt->fetch();
         $goal_name = $goal['name'] ?? 'Savings Goal';
 
-        // STEP 2: Add money to the goal in the 'savings_goals' table
+        // Update goal amount
         $stmt = $pdo->prepare("UPDATE savings_goals SET current_amount = current_amount + ? WHERE id = ? AND user_id = ?");
         $stmt->execute([$amount, $goal_id, $user_id]);
 
-        // STEP 3: Remove money from your main balance by adding an 'expense'
-        // This makes sure your total balance goes down when you move money to savings
-        $stmt = $pdo->prepare("INSERT INTO transactions (user_id, title, amount, type, category, account, account_type, date) VALUES (?, ?, ?, 'expense', 'Savings', 'Main Bank', 'General', NOW())");
-        $stmt->execute([$user_id, "Saved for: " . $goal_name, $amount]);
+        // Record contribution as expense
+        $stmt = $pdo->prepare("INSERT INTO transactions (user_id, title, amount, type, category, account, account_type, date) VALUES (?, ?, ?, 'expense', 'Savings', 'Main Bank', 'Cash', ?)");
+        $stmt->execute([$user_id, "Saved for: " . $goal_name, $amount, date('Y-m-d')]);
 
-        $success_msg = "Money added to your goal and deducted from balance.";
+        $success_msg = "Successfully added to goal!";
     }
 }
 
-/**
- * FETCH ALL GOALS
- * Get the list of all goals for the logged-in user.
- */
+// Fetch goals
 $stmt = $pdo->prepare("SELECT * FROM savings_goals WHERE user_id = ? ORDER BY deadline ASC");
 $stmt->execute([$user_id]);
 $goals = $stmt->fetchAll();
+
+require_once '../includes/header.php';
 ?>
 
 <div style="margin-bottom: 32px; display: flex; justify-content: space-between; align-items: flex-end;">
@@ -134,6 +129,7 @@ $goals = $stmt->fetchAll();
                     </div>
                 </div>
 
+                <!-- Progress bar -->
                 <div
                     style="height: 12px; background: var(--bg-body); border-radius: 99px; overflow: hidden; margin-bottom: 20px;">
                     <div

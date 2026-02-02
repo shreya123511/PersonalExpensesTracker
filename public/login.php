@@ -1,23 +1,15 @@
 <?php
-/**
- * LOGIN PAGE
- * This page allows users to enter their email and password to access the app.
- */
+// Login page logic
 
-// Start the session to keep the user logged in across different pages
+// Session
 session_start();
 
-// Connect to the database
+// Database
 require_once '../config/db.php';
-
-// Include the header which contains the styling
-require_once '../includes/header.php';
 
 $error = '';
 
-/**
- * Handle the form submission (when the user clicks "Log In")
- */
+// Form submission
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
     $email = trim($_POST['email']);
     $password = $_POST['password'];
@@ -26,19 +18,18 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     if (empty($email) || empty($password)) {
         $error = "Please fill in all fields.";
     } else {
-        // Prepare a SQL query to find the user by email
-        // We use "?" to prevent SQL injection (a common security risk)
+        // Check user
         $stmt = $pdo->prepare("SELECT * FROM users WHERE email = ?");
         $stmt->execute([$email]);
         $user = $stmt->fetch();
 
-        // If a user is found, check if the password matches the hashed version in the database
+        // Match passwords
         if ($user && password_verify($password, $user['password'])) {
-            // Store user information in the session
+            // Session storage
             $_SESSION['user_id'] = $user['id'];
             $_SESSION['username'] = $user['username'];
 
-            // Send the user to the dashboard
+            // Redirect
             header("Location: index.php");
             exit;
         } else {
@@ -46,6 +37,8 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         }
     }
 }
+
+require_once '../includes/header.php';
 ?>
 
 <div class="center-screen" style="background-color: var(--bg-body);">

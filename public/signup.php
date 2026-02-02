@@ -1,23 +1,14 @@
 <?php
-/**
- * SIGNUP PAGE
- * This page allows new users to create an account.
- */
+// Signup page logic
 
 // Start the session
 session_start();
 
-// Connect to the database
-require_once '../config/db.php';
-
-// Include the header for styling
-require_once '../includes/header.php';
+// Database
 
 $error = '';
 
-/**
- * Handle the form submission (when the user clicks "Create Account")
- */
+// Form handle
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
     $username = trim($_POST['username']);
     $email = trim($_POST['email']);
@@ -27,22 +18,20 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     if (empty($username) || empty($email) || empty($password)) {
         $error = "All fields are required.";
     } else {
-        // First, check if the email already exists in our database
+        // Check duplicate email
         $stmt = $pdo->prepare("SELECT id FROM users WHERE email = ?");
         $stmt->execute([$email]);
 
         if ($stmt->fetch()) {
             $error = "This email is already registered.";
         } else {
-            // Hash the password for safety. NEVER store plain-text passwords!
+            // Password hashing and insertion
             $hashed = password_hash($password, PASSWORD_DEFAULT);
-
-            // Insert the new user into the database
             $stmt = $pdo->prepare("INSERT INTO users (username, email, password) VALUES (?, ?, ?)");
 
             if ($stmt->execute([$username, $email, $hashed])) {
-                // If successful, tell them it worked and send them to the login page
-                $_SESSION['success'] = "Account created successfully.";
+                // Redirect to login
+                $_SESSION['success'] = "Account created.";
                 header("Location: login.php");
                 exit;
             } else {
@@ -51,6 +40,8 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         }
     }
 }
+
+require_once '../includes/header.php';
 ?>
 
 <div class="center-screen" style="background-color: var(--bg-body);">

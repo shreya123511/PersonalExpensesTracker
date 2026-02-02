@@ -1,5 +1,5 @@
 <?php
-// Start a session if one hasn't been started yet
+// Session start
 if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
@@ -7,7 +7,7 @@ if (session_status() === PHP_SESSION_NONE) {
 // Check if the user is logged in
 $is_logged_in = isset($_SESSION['user_id']);
 
-// Get the name of the current file (e.g. "index.php")
+// Get current page name
 $current_page = basename($_SERVER['PHP_SELF']);
 ?>
 <!DOCTYPE html>
@@ -17,9 +17,8 @@ $current_page = basename($_SERVER['PHP_SELF']);
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <!-- The title seen in the browser tab -->
-    <title>MeroKhata | Simple Money Tracker</title>
+    <title>MeroKhata - Expense Tracker</title>
 
-    <!-- Link to our CSS file for styling -->
     <link rel="stylesheet" href="../assets/css/style.css">
 
     <!-- Google Fonts for better-looking text -->
@@ -27,7 +26,6 @@ $current_page = basename($_SERVER['PHP_SELF']);
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
-    <!-- Icons and Charts libraries -->
     <script src="https://unpkg.com/@phosphor-icons/web"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 </head>
@@ -35,10 +33,7 @@ $current_page = basename($_SERVER['PHP_SELF']);
 <body>
 
     <?php
-    /**
-     * SIDEBAR NAVIGATION
-     * We only show this menu if the user is logged in AND not on the login/signup pages.
-     */
+    // Sidebar navigation
     if ($is_logged_in && $current_page !== 'login.php' && $current_page !== 'signup.php'): ?>
         <aside class="sidebar">
             <div class="brand">
@@ -47,7 +42,7 @@ $current_page = basename($_SERVER['PHP_SELF']);
             </div>
 
             <nav>
-                <!-- These links change color based on which page you are on -->
+                <!-- Navigation links -->
                 <a href="index.php" class="nav-item <?php echo ($current_page == 'index.php') ? 'active' : ''; ?>">
                     <i class="ph ph-squares-four"></i> <span>Dashboard</span>
                 </a>

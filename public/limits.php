@@ -1,15 +1,12 @@
 <?php
-/**
- * MONEY LIMITS (BUDGETS) PAGE
- * This page helps users set a limit on how much they want to spend 
- * on different things each month.
- */
+// Monthly budget limits
 
 require_once '../config/db.php';
-require_once '../includes/header.php';
 
-// Check if the user is logged in
-if (!$is_logged_in) {
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
+if (!isset($_SESSION['user_id'])) {
     header('Location: login.php');
     exit;
 }
@@ -18,9 +15,7 @@ $user_id = $_SESSION['user_id'];
 $current_month = date('Y-m');
 $success_msg = '';
 
-/**
- * Handle Budget Creation or Update
- */
+// Budget creation/update
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $category = trim($_POST['category'] ?? '');
     $amount = floatval($_POST['amount'] ?? 0);
@@ -28,7 +23,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     // DEBUG: Ensure values are correct
     if ($category !== '' && $amount > 0) {
         try {
-            // This query either inserts a new budget or updates the old one if it exists
+            // Upsert budget
             $stmt = $pdo->prepare("INSERT INTO budgets (user_id, category, amount, month) 
                                    VALUES (?, ?, ?, ?) 
                                    ON DUPLICATE KEY UPDATE amount = ?");
@@ -45,21 +40,21 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 
-/**
- * FETCH BUDGETS & SPENDING
- */
+// Fetch budget data
 
-// 1. Get the budgets for this month
+// Get budgets
 $stmt = $pdo->prepare("SELECT * FROM budgets WHERE user_id = ? AND month = ?");
 $stmt->execute([$user_id, $current_month]);
 $budgets = $stmt->fetchAll();
 
-// 2. Get the actual spending for each category this month
+// Get spending
 $stmt = $pdo->prepare("SELECT category, SUM(amount) as spent FROM transactions 
                        WHERE user_id = ? AND type = 'expense' AND DATE_FORMAT(date, '%Y-%m') = ? 
                        GROUP BY category");
 $stmt->execute([$user_id, $current_month]);
 $spending_raw = $stmt->fetchAll(PDO::FETCH_KEY_PAIR);
+
+require_once '../includes/header.php';
 ?>
 
 <div style="margin-bottom: 32px; display: flex; justify-content: space-between; align-items: flex-end;">
@@ -87,7 +82,7 @@ $spending_raw = $stmt->fetchAll(PDO::FETCH_KEY_PAIR);
 <?php endif; ?>
 
 <div class="dashboard-grid">
-    <!-- Form to set a budget -->
+    // Budget form
     <div class="card">
         <h3 class="card-title">Set New Limit</h3>
         <form method="POST">
@@ -111,7 +106,7 @@ $spending_raw = $stmt->fetchAll(PDO::FETCH_KEY_PAIR);
         </form>
     </div>
 
-    <!-- Progress of current budgets -->
+    // Budget progress
     <div>
         <?php foreach ($budgets as $b):
             $spent = $spending_raw[$b['category']] ?? 0;

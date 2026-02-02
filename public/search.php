@@ -1,18 +1,15 @@
 <?php
-/**
- * SEARCH PAGE
- * This page allows users to find specific entries by typing keywords.
- */
+// Search transactions
 
 require_once '../config/db.php';
-require_once '../includes/header.php';
 
-// Check if the user is logged in
-if (!$is_logged_in) {
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
+if (!isset($_SESSION['user_id'])) {
     header("Location: login.php");
     exit;
 }
-
 $user_id = $_SESSION['user_id'];
 $transactions = [];
 $search_performed = false;
@@ -24,15 +21,11 @@ $filter_category = $_GET['category'] ?? '';
 $date_from = $_GET['date_from'] ?? '';
 $date_to = $_GET['date_to'] ?? '';
 
-/**
- * ADVANCED SEARCH LOGIC
- * This part allows us to filter transactions by type, category, and date.
- * We build the SQL query piece by piece depending on what the user selected.
- */
+// Search filters
 if (isset($_GET['search']) || isset($_GET['q'])) {
     $search_performed = true;
 
-    // Start with a basic query that gets EVERYTHING for this user
+    // Base query
     $sql = "SELECT * FROM transactions WHERE user_id = ?";
     $params = [$user_id];
 
@@ -73,6 +66,8 @@ if (isset($_GET['search']) || isset($_GET['q'])) {
     $stmt->execute($params);
     $transactions = $stmt->fetchAll();
 }
+
+require_once '../includes/header.php';
 ?>
 
 <div style="margin-bottom: 32px;">
